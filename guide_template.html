@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recording guide · Git basics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0F1419;--panel:#161D24;--line:#26313B;--text:#E8ECEA;--mut:#9AA7B0;--mint:#7EE2A8;--amber:#F2B84B}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(15,20,25,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bar h1{margin:0;font:600 20px 'Space Grotesk',sans-serif}
+.bar a{color:var(--mint);text-decoration:none;font-size:15px}
+nav.tabs{max-width:880px;margin:0 auto;padding:10px 20px 0;display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 16px 'Space Grotesk',sans-serif;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--mint);border-color:var(--mint)}
+main{max-width:880px;margin:0 auto;padding:12px 20px 80px}
+.panel{display:none}.panel.on{display:block}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.pill{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;font:600 14px 'Space Grotesk',sans-serif;cursor:pointer}
+.pill.on{background:var(--mint);color:#0F1419;border-color:var(--mint)}
+.sub{display:none}.sub.on{display:block}
+h2{font:600 24px 'Space Grotesk',sans-serif;margin:34px 0 8px}
+h3{font:600 19px 'Space Grotesk',sans-serif;color:var(--amber);margin:26px 0 6px}
+p{margin:10px 0}
+ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+a{color:var(--mint)}
+code{font:14.5px 'JetBrains Mono',monospace;background:#1E2832;border-radius:5px;padding:1px 6px}
+.callout{background:#1A2530;border-left:4px solid var(--amber);border-radius:6px;padding:10px 14px;margin:16px 0}
+.code{position:relative;margin:12px 0}
+.code pre{margin:0;background:#0B0F13;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto}
+.code pre code{background:none;padding:0;font-size:14px;line-height:1.5;color:#D8E2DC}
+.copy{position:absolute;top:8px;right:8px;background:var(--panel);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
+.copy:hover{color:var(--text)}
+ul li.say,ul li.do{list-style:none;margin-left:-22px;display:flex;gap:10px;align-items:baseline}
+.chip{flex:none;width:42px;text-align:center;font:700 11px 'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.06em;border-radius:5px;padding:2px 0}
+.say .chip{background:rgba(126,226,168,.16);color:var(--mint)}
+.do .chip{background:rgba(242,184,75,.16);color:var(--amber)}
+ul.checks{padding-left:0}
+li.chk{list-style:none}
+li.chk label{display:flex;gap:10px;align-items:baseline;cursor:pointer}
+li.chk input{accent-color:var(--mint);transform:scale(1.2)}
+li.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+@media (max-width:560px){body{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1>Recording guide</h1><a href="../">← Slides</a></div>
+  <nav class="tabs" role="tablist">%%NAV%%</nav>
+</header>
+<main>
+%%PANELS%%
+</main>
+<script>
+(function(){
+  var FIRST="%%FIRST%%";
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(tab,sub,push){
+    var panel=panels.filter(function(p){return p.dataset.tab===tab})[0];
+    if(!panel){tab=FIRST;panel=panels[0];}
+    panels.forEach(function(p){p.classList.toggle('on',p===panel)});
+    tabs.forEach(function(t){t.classList.toggle('on',t.dataset.tab===tab)});
+    var subs=[].slice.call(panel.querySelectorAll('.sub'));
+    if(subs.length){
+      if(!subs.some(function(s){return s.dataset.sub===sub}))sub=panel.dataset.first;
+      subs.forEach(function(s){s.classList.toggle('on',s.dataset.sub===sub)});
+      [].forEach.call(panel.querySelectorAll('.pill'),function(b){b.classList.toggle('on',b.dataset.sub===sub)});
+    } else sub='';
+    if(push){var h='#'+tab+(sub?'/'+sub:'');if(location.hash!==h)history.replaceState(null,'',h);window.scrollTo(0,0);}
+  }
+  function fromHash(){var p=location.hash.replace('#','').split('/');show(p[0]||FIRST,p[1]||'',false);}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.tab,'',true)})});
+  [].forEach.call(document.querySelectorAll('.pill'),function(b){
+    b.addEventListener('click',function(){show(b.closest('.panel').dataset.tab,b.dataset.sub,true)});
+  });
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+
+  [].forEach.call(document.querySelectorAll('.copy'),function(b){
+    b.addEventListener('click',function(){
+      var text=b.parentNode.querySelector('code').innerText;
+      var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback(text);done()})}
+      else{fallback(text);done()}
+    });
+  });
+  function fallback(text){var a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+
+  var KEY='git-guide-checks';
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  [].forEach.call(document.querySelectorAll('input[data-id]'),function(c){
+    if(saved[c.dataset.id])c.checked=true;
+    c.addEventListener('change',function(){
+      saved[c.dataset.id]=c.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>

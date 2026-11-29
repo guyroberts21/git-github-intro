@@ -274,6 +274,12 @@ def main():
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"Built {len(rendered)} slides -> _site/index.html")
+    try:
+        import build_guide
+        build_guide.build(out)
+        print("Built guide -> _site/guide/index.html")
+    except build_guide.GuideError as e:
+        sys.exit(f"Error in guide.md: {e}")
     left = sorted({p for s in slides for p in re.findall(r"\[[^\]]+\]", s["body"] + " ".join(s["meta"].values()))})
     if left:
         print("Reminder - placeholders still to fill in: " + ", ".join(left))
